@@ -1,0 +1,139 @@
+//Assignment No. 5B
+#include<stdio.h>
+#include<stdlib.h>
+#include<unistd.h>
+#include<sys/stat.h>
+#include<fcntl.h>
+
+#define MAX_BUF 1024
+
+int main()
+{
+    int fd;
+    char *myfifo1="myfifo1";
+    char buf[MAX_BUF];
+    
+    int words=0,len=0,i=0,lines=0,chars=0;
+    
+    FILE *fp;
+     int fd1;
+     char * myfifo2="myfifo2";
+     
+     /*create FIFO : named pipe*/
+     mkfifo(myfifo2,0777);
+        /*open,read and display message from FIFO*/
+
+            fd=open(myfifo1,O_RDWR|O_NONBLOCK);
+	    read(fd,buf,MAX_BUF);
+	    printf("%s",buf);
+	    
+	    printf("\n Message Copied !\n");
+	    while(buf[i]!= '\0')
+	    {
+
+	        if(buf[i]==' '|| buf[i]=='\n')
+		  words++;
+		else
+		  chars++;
+		
+		if(buf[i]=='\n')
+		  lines++;
+		i++;
+	    }//while
+	    
+	    printf("\nNo. of Words : %d",words);
+	    printf("\nNo. of Lines : %d",lines);
+	    printf("\nNo. of Chars : %d",chars);
+	      
+	    fp=fopen("test.txt","w+");
+	    fprintf(fp,"\n No. of Words : %d",words);
+	    fprintf(fp,"\n No. of Lines : %d",lines);
+	    fprintf(fp,"\n No. of Chars : %d",chars);
+		
+	    fclose(fp);
+	    close(fd);
+	    unlink(myfifo1);
+		  
+		  
+	    fd1=open(myfifo2,O_RDWR);
+            system("cat test.txt > myfifo2");
+		  
+	     close(fd1);
+	     return 0;
+}
+
+//write 
+
+#include<stdio.h>
+#include<stdlib.h>
+#include<unistd.h>
+#include<sys/stat.h>
+#include<fcntl.h>
+
+
+#define MAX_BUF 1024
+
+int main()
+{
+    int fd,c=0;
+    char * myfifo1="myfifo1";
+    int fd1;
+    char * myfifo2="myfifo2";
+    
+    char buf1[MAX_BUF];
+   printf("\nlets start"); 
+
+    mkfifo(myfifo1,0777);
+     printf("\nEnter the Sentence : \n");
+    fd=open(myfifo1,O_WRONLY);
+    
+    char str;
+   
+    while((str=getchar())!='#')
+   
+        buf1[c++]=str;
+	buf1[c]='\0';
+	
+	write(fd,buf1,sizeof(buf1)); 
+	close(fd);
+	
+	fd1=open(myfifo2,O_RDONLY);
+	read(fd1,&buf1,sizeof(buf1));
+       
+        printf("\nThe contents of the file are as follows : %s\n ",buf1);
+	
+	  close(fd1);
+	    /*remove fifo*/
+	       unlink(myfifo2);
+	       return (0);
+
+    
+}
+/*
+[student@localhost Mandar]$ cc w.c -o w
+[student@localhost Mandar]$ ./w
+
+Enter the Sentence : 
+good morning
+have a nice day
+#
+
+[student@localhost Mandar]$ cc r.c -o r
+[student@localhost Mandar]$ ./r
+
+The contents of the file are as follows : 
+ No. of Words : 6
+ No. of Lines : 2
+ No. of Chars : 23
+ [student@localhost Mandar]$ 
+ [student@localhost Mandar]$ cc r.c -o r
+[student@localhost Mandar]$ ./r
+good morning
+have a nice day
+
+ Message Copied !
+
+No. of Words : 6
+No. of Lines : 2
+No. of Chars : 23
+*/
